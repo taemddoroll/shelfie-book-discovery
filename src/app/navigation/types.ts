@@ -24,6 +24,9 @@ export type MainTabParamList = {
 
 declare global {
   namespace ReactNavigation {
+    // React Navigation's documented pattern for typed root params requires
+    // this interface shape; a type alias conflicts with its own ambient declaration.
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
     interface RootParamList extends MainTabParamList {}
   }
 }

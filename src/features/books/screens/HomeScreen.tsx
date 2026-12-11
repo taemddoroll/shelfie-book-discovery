@@ -126,7 +126,7 @@ export function HomeScreen({navigation}: Props) {
               <View style={styles.footer}>
                 <ActivityIndicator color={colors.primary} />
               </View>
-            ) : null
+            ) : undefined
           }
         />
       )}

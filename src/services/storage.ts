@@ -1,14 +1,25 @@
-import {MMKV} from 'react-native-mmkv';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
- * MMKV backs everything that is NOT the auth token: favourites, since it is
- * synchronous (no loading flicker on app start) and fast for a small local
- * dataset. The auth token lives in tokenStorage.ts (Keychain) instead.
+ * AsyncStorage backs everything that is NOT the auth token: favourites and
+ * the cached profile. It's the Expo-Go-compatible choice (no custom native
+ * build required, unlike MMKV). The auth token itself lives in
+ * tokenStorage.ts (expo-secure-store) instead.
  */
-export const storage = new MMKV({id: 'shelfie-storage'});
-
 export const StorageKeys = {
   favourites: 'favourites',
-  // Non-sensitive profile cache only — the token itself lives in Keychain.
+  // Non-sensitive profile cache only — the token itself lives in SecureStore.
   authUser: 'auth-user',
 } as const;
+
+export async function getItem(key: string): Promise<string | null> {
+  return AsyncStorage.getItem(key);
+}
+
+export async function setItem(key: string, value: string): Promise<void> {
+  await AsyncStorage.setItem(key, value);
+}
+
+export async function removeItem(key: string): Promise<void> {
+  await AsyncStorage.removeItem(key);
+}

@@ -1,6 +1,6 @@
-import {createSlice, PayloadAction} from '@reduxjs/toolkit';
+import {createAsyncThunk, createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {Book} from '../books/types';
-import {storage, StorageKeys} from '../../services/storage';
+import {getItem, StorageKeys} from '../../services/storage';
 
 export type FavouriteBook = Book & {addedAt: number};
 
@@ -8,8 +8,13 @@ export type FavouritesState = {
   items: Record<string, FavouriteBook>;
 };
 
-function loadInitialFavourites(): Record<string, FavouriteBook> {
-  const raw = storage.getString(StorageKeys.favourites);
+const initialState: FavouritesState = {
+  items: {},
+};
+
+/** Runs once on app launch: hydrates favourites from AsyncStorage. */
+export const restoreFavourites = createAsyncThunk('favourites/restore', async () => {
+  const raw = await getItem(StorageKeys.favourites);
   if (!raw) {
     return {};
   }
@@ -18,11 +23,7 @@ function loadInitialFavourites(): Record<string, FavouriteBook> {
   } catch {
     return {};
   }
-}
-
-const initialState: FavouritesState = {
-  items: loadInitialFavourites(),
-};
+});
 
 const favouritesSlice = createSlice({
   name: 'favourites',
@@ -43,6 +44,11 @@ const favouritesSlice = createSlice({
         state.items[book.id] = {...book, addedAt: Date.now()};
       }
     },
+  },
+  extraReducers: builder => {
+    builder.addCase(restoreFavourites.fulfilled, (state, action) => {
+      state.items = action.payload;
+    });
   },
 });
 

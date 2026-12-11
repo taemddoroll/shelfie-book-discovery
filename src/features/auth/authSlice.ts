@@ -1,6 +1,6 @@
 import {createAsyncThunk, createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {clearToken, getToken, saveToken} from '../../services/tokenStorage';
-import {storage, StorageKeys} from '../../services/storage';
+import {getItem, removeItem, setItem, StorageKeys} from '../../services/storage';
 import {AuthUser} from './types';
 
 type AuthStatus = 'restoring' | 'authenticated' | 'unauthenticated';
@@ -17,17 +17,17 @@ const initialState: AuthState = {
   status: 'restoring',
 };
 
-function cacheUser(user: AuthUser) {
-  storage.set(StorageKeys.authUser, JSON.stringify(user));
+async function cacheUser(user: AuthUser) {
+  await setItem(StorageKeys.authUser, JSON.stringify(user));
 }
 
-/** Runs once on app launch: pulls the token out of Keychain, if any. */
+/** Runs once on app launch: pulls the token out of SecureStore, if any. */
 export const restoreSession = createAsyncThunk('auth/restoreSession', async () => {
   const credentials = await getToken();
   if (!credentials) {
     return null;
   }
-  const cached = storage.getString(StorageKeys.authUser);
+  const cached = await getItem(StorageKeys.authUser);
   const user: AuthUser | null = cached ? JSON.parse(cached) : null;
   if (!user) {
     return null;
@@ -39,14 +39,14 @@ export const completeLogin = createAsyncThunk(
   'auth/completeLogin',
   async ({user, token}: {user: AuthUser; token: string}) => {
     await saveToken(user.username, token);
-    cacheUser(user);
+    await cacheUser(user);
     return {user, token};
   },
 );
 
 export const logout = createAsyncThunk('auth/logout', async () => {
   await clearToken();
-  storage.delete(StorageKeys.authUser);
+  await removeItem(StorageKeys.authUser);
 });
 
 const authSlice = createSlice({

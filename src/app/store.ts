@@ -7,7 +7,7 @@ import favouritesReducer, {
   removeFavourite,
   toggleFavourite,
 } from '../features/favourites/favouritesSlice';
-import {storage, StorageKeys} from '../services/storage';
+import {setItem, StorageKeys} from '../services/storage';
 
 const listenerMiddleware = createListenerMiddleware();
 
@@ -15,9 +15,9 @@ const listenerMiddleware = createListenerMiddleware();
 // lives here, outside of favouritesSlice.
 listenerMiddleware.startListening({
   matcher: isAnyOf(addFavourite, removeFavourite, toggleFavourite),
-  effect: (_action, api) => {
+  effect: async (_action, api) => {
     const {favourites} = api.getState() as {favourites: {items: unknown}};
-    storage.set(StorageKeys.favourites, JSON.stringify(favourites.items));
+    await setItem(StorageKeys.favourites, JSON.stringify(favourites.items));
   },
 });
 

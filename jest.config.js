@@ -1,6 +1,13 @@
 module.exports = {
-  preset: 'react-native',
+  preset: 'jest-expo',
   transformIgnorePatterns: [
-    'node_modules/(?!(@react-native|react-native|@react-navigation|immer)/)',
+    '/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|immer))',
+    '/node_modules/react-native-reanimated/plugin/',
+    '/node_modules/@react-native/babel-preset/',
+  ],
+  setupFiles: [
+    '@react-native/jest-preset/jest/setup.js',
+    'jest-expo/src/preset/setup.js',
+    './jest.setup.js',
   ],
 };

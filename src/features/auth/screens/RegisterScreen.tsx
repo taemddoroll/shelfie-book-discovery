@@ -41,7 +41,7 @@ export function RegisterScreen({navigation}: Props) {
         password: values.password,
       }).unwrap();
       navigation.replace('Login');
-    } catch (err) {
+    } catch {
       setServerError('Registration failed. Please try again.');
     }
   }
@@ -62,7 +62,7 @@ export function RegisterScreen({navigation}: Props) {
           <Text style={styles.title}>Create your account</Text>
           <Text style={styles.subtitle}>
             This creates a demo user via DummyJSON. Log in afterwards with a seeded account
-            such as "emilys".
+            such as &quot;emilys&quot;.
           </Text>
 
           <Controller
@@ -158,7 +158,7 @@ export function RegisterScreen({navigation}: Props) {
           <AppButton
             testID="register-submit"
             label="Create account"
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => handleSubmit(onSubmit)()}
             loading={isLoading}
             style={styles.submitButton}
           />

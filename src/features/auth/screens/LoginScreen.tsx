@@ -34,7 +34,7 @@ export function LoginScreen({navigation}: Props) {
     try {
       const {token, ...user} = await login(values).unwrap();
       await dispatch(completeLogin({user, token})).unwrap();
-    } catch (err) {
+    } catch {
       setServerError('Invalid username or password. Try "emilys" / "emilyspass".');
     }
   }
@@ -86,7 +86,7 @@ export function LoginScreen({navigation}: Props) {
           <AppButton
             testID="login-submit"
             label="Log in"
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => handleSubmit(onSubmit)()}
             loading={isLoading}
             style={styles.submitButton}
           />

@@ -4,7 +4,7 @@ I used Claude Code (Anthropic) throughout this assignment, as an AI pair-program
 
 ## What I used AI for
 
-- **Project scaffolding**: initializing the React Native CLI + TypeScript project, wiring up native config for `react-native-vector-icons` (Android Gradle font task, iOS `Info.plist`/`UIAppFonts`).
+- **Project scaffolding**: initially the React Native CLI + TypeScript project, wiring up native config for `react-native-vector-icons` (Android Gradle font task, iOS `Info.plist`/`UIAppFonts`); later migrated to Expo's managed workflow (`expo-secure-store`, `@react-native-async-storage/async-storage`, `@expo/vector-icons`, `jest-expo`) so the app runs in Expo Go without a local Android/iOS toolchain.
 - **Boilerplate and repetitive structure**: the theme tokens, shared UI components (`AppButton`, `FormField`, `StateViews`, `SearchBar`), and the navigation type definitions.
 - **API integration**: mapping DummyJSON's auth responses and Open Library's two different response shapes (`/subjects/{subject}.json` and `/search.json`) into one normalized `Book` type.
 - **Drafting the RTK Query pagination/merge logic** for the infinite-scroll twist, and the Jest unit tests for the validation schemas, the favourites reducer, and the `openLibrary` utility functions.
@@ -19,6 +19,8 @@ I used Claude Code (Anthropic) throughout this assignment, as an AI pair-program
 3. **Token vs. profile storage split.** The AI's first draft of session restoration tried to keep the whole `AuthUser` object in Keychain alongside the token. I pushed back because Keychain's generic-password API is only two string fields (username/password) — not a place to serialize a growing profile object — and separated concerns instead: the token (sensitive) stays in Keychain, and the non-sensitive display profile is cached in MMKV, which is also where favourites already lived.
 
 4. **Lint/type cleanup pass.** After the first full feature pass, `npm run lint` and `npx tsc --noEmit` were run deliberately as a verification step (not assumed to be clean), which caught a few real issues — unused destructured variables, a missing `curly` brace, and an unnecessary ESLint-disable comment — that were fixed before considering any feature "done."
+
+5. **Expo migration: config merging, not replacing.** When moving to Expo, the AI's first `jest.config.js` for the `jest-expo` preset set `transformIgnorePatterns` and `setupFiles` directly, which silently *replaced* the preset's own (important) defaults instead of extending them — this broke the test run with an unrelated-looking ESM import error and a "NativeModule: AsyncStorage is null" error. I had it inspect `jest-expo`'s actual preset (`require('jest-expo/jest-preset')`) and merge our one extra entry (`immer`, and a small `jest.setup.js` that calls `jest.mock(...)` for AsyncStorage) into those defaults instead of overwriting them.
 
 ## What I verified myself
 

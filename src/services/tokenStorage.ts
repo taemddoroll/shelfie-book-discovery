@@ -1,24 +1,33 @@
-import * as Keychain from 'react-native-keychain';
+import * as SecureStore from 'expo-secure-store';
 
 /**
- * Auth tokens must never sit in AsyncStorage/MMKV (plain files on disk) — the
- * assignment brief requires Keychain/Keystore-backed storage, so this is the
+ * Auth tokens must never sit in AsyncStorage (a plain file on disk) — the
+ * assignment brief requires Keychain/Keystore-backed storage. expo-secure-store
+ * is Expo's wrapper around iOS Keychain / Android Keystore, so this is the
  * only place the token touches the filesystem.
  */
-const SERVICE = 'com.shelfie.auth';
+const USERNAME_KEY = 'shelfie-auth-username';
+const TOKEN_KEY = 'shelfie-auth-token';
 
 export async function saveToken(username: string, token: string): Promise<void> {
-  await Keychain.setGenericPassword(username, token, {service: SERVICE});
+  await SecureStore.setItemAsync(USERNAME_KEY, username);
+  await SecureStore.setItemAsync(TOKEN_KEY, token);
 }
 
 export async function getToken(): Promise<{username: string; token: string} | null> {
-  const credentials = await Keychain.getGenericPassword({service: SERVICE});
-  if (!credentials) {
+  const [username, token] = await Promise.all([
+    SecureStore.getItemAsync(USERNAME_KEY),
+    SecureStore.getItemAsync(TOKEN_KEY),
+  ]);
+  if (!username || !token) {
     return null;
   }
-  return {username: credentials.username, token: credentials.password};
+  return {username, token};
 }
 
 export async function clearToken(): Promise<void> {
-  await Keychain.resetGenericPassword({service: SERVICE});
+  await Promise.all([
+    SecureStore.deleteItemAsync(USERNAME_KEY),
+    SecureStore.deleteItemAsync(TOKEN_KEY),
+  ]);
 }
