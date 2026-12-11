@@ -80,7 +80,7 @@ export function HomeScreen({navigation}: Props) {
       <View style={styles.header}>
         <View style={styles.headerRow}>
           <Text style={styles.heading}>{firstName ? `Hi, ${firstName}` : 'Discover books'}</Text>
-          <LogoutButton />
+          {firstName && <LogoutButton />}
         </View>
         <Text style={styles.subheading}>
           {committedQuery ? `Results for "${committedQuery}"` : 'Trending in fiction'}
