@@ -10,6 +10,7 @@ export const StorageKeys = {
   favourites: 'favourites',
   // Non-sensitive profile cache only — the token itself lives in SecureStore.
   authUser: 'auth-user',
+  libraryNotes: 'library-notes',
 } as const;
 
 export async function getItem(key: string): Promise<string | null> {

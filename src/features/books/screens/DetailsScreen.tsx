@@ -1,15 +1,18 @@
 import {RouteProp} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import React, {useLayoutEffect} from 'react';
-import {Image, ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import React, {useEffect, useLayoutEffect, useState} from 'react';
+import {Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View} from 'react-native';
+import {AppButton} from '../../../components/AppButton';
 import {Icon} from '../../../components/Icon';
 import {ScreenContainer} from '../../../components/ScreenContainer';
+import {StarRating} from '../../../components/StarRating';
 import {ErrorView, LoadingView} from '../../../components/StateViews';
 import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {BookDetailsParams} from '../../../app/navigation/types';
 import {colors, minTouchSize, radii, spacing, typography} from '../../../theme';
 import {coverImageUrl} from '../../../utils/openLibrary';
 import {toggleFavourite} from '../../favourites/favouritesSlice';
+import {saveNote} from '../../library/libraryNotesSlice';
 import {useGetBookDetailsQuery} from '../booksApi';
 
 // Mounted inside both HomeStack and FavouritesStack, so it only depends on
@@ -25,8 +28,30 @@ export function DetailsScreen({route, navigation}: Props) {
   const {bookId, title} = route.params;
   const dispatch = useAppDispatch();
   const isFavourite = useAppSelector(state => !!state.favourites.items[bookId]);
+  const existingNote = useAppSelector(state => state.libraryNotes.items[bookId]);
 
   const {data, isLoading, isError, refetch} = useGetBookDetailsQuery(bookId);
+
+  const [rating, setRating] = useState(existingNote?.rating ?? 0);
+  const [noteText, setNoteText] = useState(existingNote?.note ?? '');
+  const [hasLoadedExisting, setHasLoadedExisting] = useState(!!existingNote);
+
+  // Restoring a saved note from AsyncStorage can resolve after this screen
+  // has already mounted and set its initial (empty) state, so sync once the
+  // real value shows up — but only once, so it never clobbers live edits.
+  useEffect(() => {
+    if (!hasLoadedExisting && existingNote) {
+      setRating(existingNote.rating);
+      setNoteText(existingNote.note);
+      setHasLoadedExisting(true);
+    }
+  }, [existingNote, hasLoadedExisting]);
+
+  const isDirty = rating !== (existingNote?.rating ?? 0) || noteText !== (existingNote?.note ?? '');
+
+  function handleSaveNote() {
+    dispatch(saveNote({bookId, rating, note: noteText.trim()}));
+  }
 
   useLayoutEffect(() => {
     navigation.setOptions({title: title ?? data?.title ?? 'Book'});
@@ -102,6 +127,37 @@ export function DetailsScreen({route, navigation}: Props) {
                 {isFavourite ? 'In favourites' : 'Add to favourites'}
               </Text>
             </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Your rating &amp; notes</Text>
+          <Text style={styles.noteHint}>Private — only visible to you.</Text>
+
+          <StarRating value={rating} onChange={setRating} testID="details-star-rating" />
+
+          <TextInput
+            testID="details-note-input"
+            style={styles.noteInput}
+            placeholder="What did you think? Jot down your own notes…"
+            placeholderTextColor={colors.textMuted}
+            value={noteText}
+            onChangeText={setNoteText}
+            multiline
+            numberOfLines={4}
+            textAlignVertical="top"
+          />
+
+          <View style={styles.noteActionsRow}>
+            <AppButton
+              testID="details-save-note"
+              label="Save"
+              variant={isDirty ? 'primary' : 'secondary'}
+              disabled={!isDirty}
+              onPress={handleSaveNote}
+              style={styles.saveNoteButton}
+            />
+            {!isDirty && !!existingNote && <Text style={styles.savedLabel}>Saved</Text>}
           </View>
         </View>
 
@@ -221,5 +277,35 @@ const styles = StyleSheet.create({
   chipLabel: {
     ...typography.caption,
     color: colors.textMuted,
+  },
+  noteHint: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginTop: -spacing.xxs,
+    marginBottom: spacing.xs,
+  },
+  noteInput: {
+    ...typography.body,
+    color: colors.text,
+    minHeight: 96,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    backgroundColor: colors.surface,
+    padding: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  noteActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: spacing.sm,
+  },
+  saveNoteButton: {
+    minWidth: 120,
+  },
+  savedLabel: {
+    ...typography.caption,
+    color: colors.success,
+    marginLeft: spacing.sm,
   },
 });

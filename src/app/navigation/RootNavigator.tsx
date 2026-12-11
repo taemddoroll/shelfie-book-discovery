@@ -3,6 +3,7 @@ import React, {useEffect} from 'react';
 import {LoadingView} from '../../components/StateViews';
 import {restoreSession} from '../../features/auth/authSlice';
 import {restoreFavourites} from '../../features/favourites/favouritesSlice';
+import {restoreLibraryNotes} from '../../features/library/libraryNotesSlice';
 import {useAppDispatch, useAppSelector} from '../hooks';
 import {AuthNavigator} from './AuthNavigator';
 import {MainTabNavigator} from './MainTabNavigator';
@@ -18,6 +19,7 @@ export function RootNavigator() {
 
   useEffect(() => {
     dispatch(restoreFavourites());
+    dispatch(restoreLibraryNotes());
     dispatch(restoreSession());
   }, [dispatch]);
 

@@ -7,6 +7,7 @@ import favouritesReducer, {
   removeFavourite,
   toggleFavourite,
 } from '../features/favourites/favouritesSlice';
+import libraryNotesReducer, {saveNote} from '../features/library/libraryNotesSlice';
 import {setItem, StorageKeys} from '../services/storage';
 
 const listenerMiddleware = createListenerMiddleware();
@@ -21,10 +22,19 @@ listenerMiddleware.startListening({
   },
 });
 
+listenerMiddleware.startListening({
+  matcher: isAnyOf(saveNote),
+  effect: async (_action, api) => {
+    const {libraryNotes} = api.getState() as {libraryNotes: {items: unknown}};
+    await setItem(StorageKeys.libraryNotes, JSON.stringify(libraryNotes.items));
+  },
+});
+
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     favourites: favouritesReducer,
+    libraryNotes: libraryNotesReducer,
     [authApi.reducerPath]: authApi.reducer,
     [booksApi.reducerPath]: booksApi.reducer,
   },
