@@ -1,6 +1,7 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useCallback, useState} from 'react';
 import {ActivityIndicator, FlatList, StyleSheet, Text, View} from 'react-native';
+import {GenreChips} from '../../../components/GenreChips';
 import {LogoutButton} from '../../../components/LogoutButton';
 import {ScreenContainer} from '../../../components/ScreenContainer';
 import {SearchBar} from '../../../components/SearchBar';
@@ -8,7 +9,7 @@ import {EmptyView, ErrorView, LoadingView} from '../../../components/StateViews'
 import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {HomeStackParamList} from '../../../app/navigation/types';
 import {colors, spacing, typography} from '../../../theme';
-import {DEFAULT_SUBJECT} from '../../../services/apiConfig';
+import {GENRES} from '../../../services/apiConfig';
 import {toggleFavourite} from '../../favourites/favouritesSlice';
 import {useGetBooksQuery} from '../booksApi';
 import {BookCard} from '../components/BookCard';
@@ -24,10 +25,14 @@ export function HomeScreen({navigation}: Props) {
   const [searchText, setSearchText] = useState('');
   const [committedQuery, setCommittedQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [selectedGenre, setSelectedGenre] = useState<string>(GENRES[0].subject);
 
   const queryArgs: BooksQueryArgs = committedQuery
     ? {mode: 'search', query: committedQuery, page}
-    : {mode: 'subject', subject: DEFAULT_SUBJECT, page};
+    : {mode: 'subject', subject: selectedGenre, page};
+
+  const genreChipItems = GENRES.map(g => ({label: g.label, value: g.subject}));
+  const selectedGenreLabel = GENRES.find(g => g.subject === selectedGenre)?.label ?? selectedGenre;
 
   const {data, isLoading, isFetching, isError, refetch} = useGetBooksQuery(queryArgs);
 
@@ -59,6 +64,11 @@ export function HomeScreen({navigation}: Props) {
     setCommittedQuery('');
   }, []);
 
+  const handleSelectGenre = useCallback((subject: string | null) => {
+    setPage(1);
+    setSelectedGenre(subject ?? GENRES[0].subject);
+  }, []);
+
   const handleOpenDetails = useCallback(
     (book: Book) => {
       navigation.navigate('BookDetails', {bookId: book.id, title: book.title});
@@ -83,7 +93,7 @@ export function HomeScreen({navigation}: Props) {
           {firstName && <LogoutButton />}
         </View>
         <Text style={styles.subheading}>
-          {committedQuery ? `Results for "${committedQuery}"` : 'Trending in fiction'}
+          {committedQuery ? `Results for "${committedQuery}"` : `Trending in ${selectedGenreLabel}`}
         </Text>
       </View>
 
@@ -93,6 +103,16 @@ export function HomeScreen({navigation}: Props) {
         onSubmit={handleSubmitSearch}
         onClear={handleClearSearch}
       />
+
+      {!committedQuery && (
+        <GenreChips
+          items={genreChipItems}
+          selectedValue={selectedGenre}
+          onSelect={handleSelectGenre}
+          showAllOption={false}
+          testID="home-genre-chips"
+        />
+      )}
 
       {isLoading ? (
         <LoadingView label="Finding books…" />

@@ -1,6 +1,6 @@
 import {RouteProp} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import React, {useEffect, useLayoutEffect, useState} from 'react';
+import React, {useLayoutEffect, useState} from 'react';
 import {Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View} from 'react-native';
 import {AppButton} from '../../../components/AppButton';
 import {Icon} from '../../../components/Icon';
@@ -35,22 +35,47 @@ export function DetailsScreen({route, navigation}: Props) {
   const [rating, setRating] = useState(existingNote?.rating ?? 0);
   const [noteText, setNoteText] = useState(existingNote?.note ?? '');
   const [hasLoadedExisting, setHasLoadedExisting] = useState(!!existingNote);
+  // Start in the editor only if there's nothing saved yet; once something is
+  // saved, show the read-only "submitted" view until the user taps Edit.
+  const [isEditing, setIsEditing] = useState(!existingNote);
+  const [lastSeenNote, setLastSeenNote] = useState(existingNote);
 
   // Restoring a saved note from AsyncStorage can resolve after this screen
   // has already mounted and set its initial (empty) state, so sync once the
   // real value shows up — but only once, so it never clobbers live edits.
-  useEffect(() => {
+  // Done during render (not an effect) per the React-recommended pattern for
+  // adjusting state from a changed value, which avoids an extra render pass.
+  if (existingNote !== lastSeenNote) {
+    setLastSeenNote(existingNote);
     if (!hasLoadedExisting && existingNote) {
       setRating(existingNote.rating);
       setNoteText(existingNote.note);
       setHasLoadedExisting(true);
+      setIsEditing(false);
     }
-  }, [existingNote, hasLoadedExisting]);
+  }
 
+  // Clearing a note removes the saved entry, so fall back to the editor
+  // even if `isEditing` was left false by the previous save.
+  const showEditor = isEditing || !existingNote;
   const isDirty = rating !== (existingNote?.rating ?? 0) || noteText !== (existingNote?.note ?? '');
 
   function handleSaveNote() {
-    dispatch(saveNote({bookId, rating, note: noteText.trim()}));
+    if (!data) {
+      return;
+    }
+    dispatch(
+      saveNote({
+        book: {id: data.id, title: data.title, authors: data.authors, coverId: data.coverId},
+        rating,
+        note: noteText.trim(),
+      }),
+    );
+    setIsEditing(false);
+  }
+
+  function handleEditNote() {
+    setIsEditing(true);
   }
 
   useLayoutEffect(() => {
@@ -134,31 +159,65 @@ export function DetailsScreen({route, navigation}: Props) {
           <Text style={styles.sectionTitle}>Your rating &amp; notes</Text>
           <Text style={styles.noteHint}>Private — only visible to you.</Text>
 
-          <StarRating value={rating} onChange={setRating} testID="details-star-rating" />
+          {showEditor ? (
+            <>
+              <StarRating value={rating} onChange={setRating} testID="details-star-rating" />
 
-          <TextInput
-            testID="details-note-input"
-            style={styles.noteInput}
-            placeholder="What did you think? Jot down your own notes…"
-            placeholderTextColor={colors.textMuted}
-            value={noteText}
-            onChangeText={setNoteText}
-            multiline
-            numberOfLines={4}
-            textAlignVertical="top"
-          />
+              <TextInput
+                testID="details-note-input"
+                style={styles.noteInput}
+                placeholder="What did you think? Jot down your own notes…"
+                placeholderTextColor={colors.textMuted}
+                value={noteText}
+                onChangeText={setNoteText}
+                multiline
+                numberOfLines={4}
+                textAlignVertical="top"
+              />
 
-          <View style={styles.noteActionsRow}>
-            <AppButton
-              testID="details-save-note"
-              label="Save"
-              variant={isDirty ? 'primary' : 'secondary'}
-              disabled={!isDirty}
-              onPress={handleSaveNote}
-              style={styles.saveNoteButton}
-            />
-            {!isDirty && !!existingNote && <Text style={styles.savedLabel}>Saved</Text>}
-          </View>
+              <View style={styles.noteActionsRow}>
+                <AppButton
+                  testID="details-save-note"
+                  label="Submit"
+                  variant={isDirty ? 'primary' : 'secondary'}
+                  disabled={!isDirty}
+                  onPress={handleSaveNote}
+                  style={styles.saveNoteButton}
+                />
+                {!!existingNote && (
+                  <AppButton
+                    testID="details-cancel-edit-note"
+                    label="Cancel"
+                    variant="ghost"
+                    onPress={() => {
+                      setRating(existingNote.rating);
+                      setNoteText(existingNote.note);
+                      setIsEditing(false);
+                    }}
+                    style={styles.cancelNoteButton}
+                  />
+                )}
+              </View>
+            </>
+          ) : (
+            <View testID="details-note-submitted">
+              <Text style={styles.savedLabel} testID="details-note-saved-label">
+                Submitted
+              </Text>
+
+              <StarRating value={rating} readonly testID="details-star-rating-readonly" />
+
+              {!!noteText && <Text style={styles.noteReadonly}>{noteText}</Text>}
+
+              <AppButton
+                testID="details-edit-note"
+                label="Edit"
+                variant="secondary"
+                onPress={handleEditNote}
+                style={styles.saveNoteButton}
+              />
+            </View>
+          )}
         </View>
 
         {!!data.description && (
@@ -303,9 +362,19 @@ const styles = StyleSheet.create({
   saveNoteButton: {
     minWidth: 120,
   },
-  savedLabel: {
-    ...typography.caption,
-    color: colors.success,
+  cancelNoteButton: {
+    minWidth: 100,
     marginLeft: spacing.sm,
+  },
+  savedLabel: {
+    ...typography.label,
+    color: colors.success,
+    marginBottom: spacing.xs,
+  },
+  noteReadonly: {
+    ...typography.body,
+    color: colors.text,
+    marginTop: spacing.sm,
+    marginBottom: spacing.md,
   },
 });

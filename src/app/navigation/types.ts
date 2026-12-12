@@ -17,9 +17,15 @@ export type FavouritesStackParamList = {
   BookDetails: BookDetailsParams;
 };
 
+export type NotesStackParamList = {
+  NotesList: undefined;
+  BookDetails: BookDetailsParams;
+};
+
 export type MainTabParamList = {
   HomeTab: NavigatorScreenParams<HomeStackParamList>;
   FavouritesTab: NavigatorScreenParams<FavouritesStackParamList>;
+  NotesTab: NavigatorScreenParams<NotesStackParamList>;
 };
 
 declare global {

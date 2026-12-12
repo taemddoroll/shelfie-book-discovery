@@ -1,4 +1,4 @@
-import {createAsyncThunk, createSlice, PayloadAction} from '@reduxjs/toolkit';
+import {createAsyncThunk, createSelector, createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {Book} from '../books/types';
 import {getItem, StorageKeys} from '../../services/storage';
 
@@ -57,8 +57,10 @@ export default favouritesSlice.reducer;
 
 type RootStateSlice = {favourites: FavouritesState};
 
-export const selectFavouritesList = (state: RootStateSlice): FavouriteBook[] =>
-  Object.values(state.favourites.items).sort((a, b) => b.addedAt - a.addedAt);
+export const selectFavouritesList = createSelector(
+  (state: RootStateSlice) => state.favourites.items,
+  items => Object.values(items).sort((a, b) => b.addedAt - a.addedAt),
+);
 
 export const selectIsFavourite =
   (id: string) =>

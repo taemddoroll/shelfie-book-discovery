@@ -4,6 +4,7 @@ import {Icon} from '../../components/Icon';
 import {colors} from '../../theme';
 import {FavouritesStack} from './FavouritesStack';
 import {HomeStack} from './HomeStack';
+import {NotesStack} from './NotesStack';
 import {MainTabParamList} from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -14,6 +15,10 @@ function HomeTabIcon({color, size}: {color: string; size: number}) {
 
 function FavouritesTabIcon({color, size}: {color: string; size: number}) {
   return <Icon name="heart" size={size} color={color} />;
+}
+
+function NotesTabIcon({color, size}: {color: string; size: number}) {
+  return <Icon name="edit-3" size={size} color={color} />;
 }
 
 export function MainTabNavigator() {
@@ -34,6 +39,11 @@ export function MainTabNavigator() {
         name="FavouritesTab"
         component={FavouritesStack}
         options={{title: 'Favourites', tabBarIcon: FavouritesTabIcon}}
+      />
+      <Tab.Screen
+        name="NotesTab"
+        component={NotesStack}
+        options={{title: 'Notes', tabBarIcon: NotesTabIcon}}
       />
     </Tab.Navigator>
   );
