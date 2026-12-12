@@ -8,7 +8,7 @@ import {FormField} from '../../../components/FormField';
 import {Icon} from '../../../components/Icon';
 import {ScreenContainer} from '../../../components/ScreenContainer';
 import {AuthStackParamList} from '../../../app/navigation/types';
-import {colors, spacing, typography} from '../../../theme';
+import {ColorPalette, spacing, typography, useTheme} from '../../../theme';
 import {useRegisterMutation} from '../authApi';
 import {RegisterFormValues, registerSchema} from '../validation';
 
@@ -17,6 +17,8 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 export function RegisterScreen({navigation}: Props) {
   const [registerUser, {isLoading}] = useRegisterMutation();
   const [serverError, setServerError] = useState<string | null>(null);
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
 
   const {
     control,
@@ -168,34 +170,36 @@ export function RegisterScreen({navigation}: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: {flex: 1},
-  content: {
-    padding: spacing.lg,
-  },
-  backButton: {
-    width: 44,
-    height: 44,
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-  },
-  title: {
-    ...typography.heading,
-    color: colors.text,
-  },
-  subtitle: {
-    ...typography.body,
-    color: colors.textMuted,
-    marginTop: spacing.xxs,
-    marginBottom: spacing.lg,
-  },
-  serverError: {
-    ...typography.caption,
-    color: colors.error,
-    marginBottom: spacing.sm,
-    textAlign: 'center',
-  },
-  submitButton: {
-    marginTop: spacing.sm,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    flex: {flex: 1},
+    content: {
+      padding: spacing.lg,
+    },
+    backButton: {
+      width: 44,
+      height: 44,
+      justifyContent: 'center',
+      marginBottom: spacing.sm,
+    },
+    title: {
+      ...typography.heading,
+      color: colors.text,
+    },
+    subtitle: {
+      ...typography.body,
+      color: colors.textMuted,
+      marginTop: spacing.xxs,
+      marginBottom: spacing.lg,
+    },
+    serverError: {
+      ...typography.caption,
+      color: colors.error,
+      marginBottom: spacing.sm,
+      textAlign: 'center',
+    },
+    submitButton: {
+      marginTop: spacing.sm,
+    },
+  });
+}

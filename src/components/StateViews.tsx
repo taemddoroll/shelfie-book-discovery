@@ -2,9 +2,11 @@ import React from 'react';
 import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import {Icon} from './Icon';
 import {AppButton} from './AppButton';
-import {colors, spacing, typography} from '../theme';
+import {ColorPalette, spacing, typography, useTheme} from '../theme';
 
 export function LoadingView({label = 'Loading…'}: {label?: string}) {
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
   return (
     <View style={styles.center} testID="loading-view">
       <ActivityIndicator size="large" color={colors.primary} />
@@ -20,6 +22,8 @@ export function ErrorView({
   message?: string;
   onRetry?: () => void;
 }) {
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
   return (
     <View style={styles.center} testID="error-view">
       <Icon name="alert-triangle" size={36} color={colors.error} />
@@ -41,6 +45,8 @@ export function EmptyView({
   title?: string;
   message?: string;
 }) {
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
   return (
     <View style={styles.center} testID="empty-view">
       <Icon name={icon} size={36} color={colors.textMuted} />
@@ -50,27 +56,29 @@ export function EmptyView({
   );
 }
 
-const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xl,
-  },
-  title: {
-    ...typography.title,
-    color: colors.text,
-    marginTop: spacing.sm,
-    textAlign: 'center',
-  },
-  muted: {
-    ...typography.body,
-    color: colors.textMuted,
-    marginTop: spacing.xs,
-    textAlign: 'center',
-  },
-  retryButton: {
-    marginTop: spacing.lg,
-    minWidth: 140,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    center: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.xl,
+    },
+    title: {
+      ...typography.title,
+      color: colors.text,
+      marginTop: spacing.sm,
+      textAlign: 'center',
+    },
+    muted: {
+      ...typography.body,
+      color: colors.textMuted,
+      marginTop: spacing.xs,
+      textAlign: 'center',
+    },
+    retryButton: {
+      marginTop: spacing.lg,
+      minWidth: 140,
+    },
+  });
+}

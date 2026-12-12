@@ -1,10 +1,11 @@
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import React from 'react';
 import {Icon} from '../../components/Icon';
-import {colors} from '../../theme';
+import {useTheme} from '../../theme';
 import {FavouritesStack} from './FavouritesStack';
 import {HomeStack} from './HomeStack';
 import {NotesStack} from './NotesStack';
+import {ProfileStack} from './ProfileStack';
 import {MainTabParamList} from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -21,7 +22,12 @@ function NotesTabIcon({color, size}: {color: string; size: number}) {
   return <Icon name="edit-3" size={size} color={color} />;
 }
 
+function ProfileTabIcon({color, size}: {color: string; size: number}) {
+  return <Icon name="user" size={size} color={color} />;
+}
+
 export function MainTabNavigator() {
+  const {colors} = useTheme();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -44,6 +50,11 @@ export function MainTabNavigator() {
         name="NotesTab"
         component={NotesStack}
         options={{title: 'Notes', tabBarIcon: NotesTabIcon}}
+      />
+      <Tab.Screen
+        name="ProfileTab"
+        component={ProfileStack}
+        options={{title: 'Profile', tabBarIcon: ProfileTabIcon}}
       />
     </Tab.Navigator>
   );

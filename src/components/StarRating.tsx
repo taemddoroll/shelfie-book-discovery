@@ -1,7 +1,7 @@
 import React from 'react';
 import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import {Icon} from './Icon';
-import {colors, minTouchSize, spacing} from '../theme';
+import {minTouchSize, spacing, useTheme} from '../theme';
 
 type Props = {
   value: number;
@@ -15,6 +15,9 @@ const STAR_VALUES = [1, 2, 3, 4, 5];
 
 /** Tapping the already-selected star clears the rating back to 0. */
 export function StarRating({value, onChange, size = 28, readonly = false, testID}: Props) {
+  const {colors} = useTheme();
+  const styles = createStyles();
+
   return (
     <View style={styles.row} testID={testID}>
       {STAR_VALUES.map(star => (
@@ -33,15 +36,17 @@ export function StarRating({value, onChange, size = 28, readonly = false, testID
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-  },
-  starButton: {
-    minWidth: minTouchSize,
-    minHeight: minTouchSize,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: -spacing.xs,
-  },
-});
+function createStyles() {
+  return StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+    },
+    starButton: {
+      minWidth: minTouchSize,
+      minHeight: minTouchSize,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginLeft: -spacing.xs,
+    },
+  });
+}

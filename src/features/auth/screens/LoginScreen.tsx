@@ -8,7 +8,7 @@ import {FormField} from '../../../components/FormField';
 import {ScreenContainer} from '../../../components/ScreenContainer';
 import {useAppDispatch} from '../../../app/hooks';
 import {AuthStackParamList} from '../../../app/navigation/types';
-import {colors, spacing, typography} from '../../../theme';
+import {ColorPalette, spacing, typography, useTheme} from '../../../theme';
 import {useLoginMutation} from '../authApi';
 import {completeLogin} from '../authSlice';
 import {LoginFormValues, loginSchema} from '../validation';
@@ -19,6 +19,8 @@ export function LoginScreen({navigation}: Props) {
   const dispatch = useAppDispatch();
   const [login, {isLoading}] = useLoginMutation();
   const [serverError, setServerError] = useState<string | null>(null);
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
 
   const {
     control,
@@ -103,48 +105,50 @@ export function LoginScreen({navigation}: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: {flex: 1},
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: spacing.lg,
-  },
-  brand: {
-    ...typography.heading,
-    fontSize: 34,
-    color: colors.primary,
-    textAlign: 'center',
-  },
-  tagline: {
-    ...typography.body,
-    color: colors.textMuted,
-    textAlign: 'center',
-    marginTop: spacing.xxs,
-    marginBottom: spacing.xl,
-  },
-  serverError: {
-    ...typography.caption,
-    color: colors.error,
-    marginBottom: spacing.sm,
-    textAlign: 'center',
-  },
-  submitButton: {
-    marginTop: spacing.sm,
-  },
-  footerRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: spacing.lg,
-  },
-  footerText: {
-    ...typography.body,
-    color: colors.textMuted,
-  },
-  footerLink: {
-    ...typography.body,
-    color: colors.primary,
-    fontWeight: '700',
-    marginLeft: spacing.xxs,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    flex: {flex: 1},
+    content: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      padding: spacing.lg,
+    },
+    brand: {
+      ...typography.heading,
+      fontSize: 34,
+      color: colors.primary,
+      textAlign: 'center',
+    },
+    tagline: {
+      ...typography.body,
+      color: colors.textMuted,
+      textAlign: 'center',
+      marginTop: spacing.xxs,
+      marginBottom: spacing.xl,
+    },
+    serverError: {
+      ...typography.caption,
+      color: colors.error,
+      marginBottom: spacing.sm,
+      textAlign: 'center',
+    },
+    submitButton: {
+      marginTop: spacing.sm,
+    },
+    footerRow: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginTop: spacing.lg,
+    },
+    footerText: {
+      ...typography.body,
+      color: colors.textMuted,
+    },
+    footerLink: {
+      ...typography.body,
+      color: colors.primary,
+      fontWeight: '700',
+      marginLeft: spacing.xxs,
+    },
+  });
+}

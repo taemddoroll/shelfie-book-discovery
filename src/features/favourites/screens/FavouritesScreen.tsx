@@ -5,7 +5,7 @@ import {ScreenContainer} from '../../../components/ScreenContainer';
 import {EmptyView} from '../../../components/StateViews';
 import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {FavouritesStackParamList} from '../../../app/navigation/types';
-import {colors, spacing, typography} from '../../../theme';
+import {ColorPalette, spacing, typography, useTheme} from '../../../theme';
 import {BookCard} from '../../books/components/BookCard';
 import {Book} from '../../books/types';
 import {FavouriteBook, selectFavouritesList, toggleFavourite} from '../favouritesSlice';
@@ -15,6 +15,8 @@ type Props = NativeStackScreenProps<FavouritesStackParamList, 'FavouritesList'>;
 export function FavouritesScreen({navigation}: Props) {
   const dispatch = useAppDispatch();
   const favourites = useAppSelector(selectFavouritesList);
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
 
   const handleOpenDetails = useCallback(
     (book: FavouriteBook) => {
@@ -64,23 +66,25 @@ export function FavouritesScreen({navigation}: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
-  },
-  heading: {
-    ...typography.heading,
-    color: colors.text,
-  },
-  subheading: {
-    ...typography.body,
-    color: colors.textMuted,
-    marginTop: spacing.xxs,
-    marginBottom: spacing.sm,
-  },
-  listContent: {
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    header: {
+      paddingHorizontal: spacing.md,
+      paddingTop: spacing.md,
+    },
+    heading: {
+      ...typography.heading,
+      color: colors.text,
+    },
+    subheading: {
+      ...typography.body,
+      color: colors.textMuted,
+      marginTop: spacing.xxs,
+      marginBottom: spacing.sm,
+    },
+    listContent: {
+      paddingHorizontal: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+  });
+}

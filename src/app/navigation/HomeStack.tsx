@@ -2,12 +2,13 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import React from 'react';
 import {DetailsScreen} from '../../features/books/screens/DetailsScreen';
 import {HomeScreen} from '../../features/books/screens/HomeScreen';
-import {colors} from '../../theme';
+import {useTheme} from '../../theme';
 import {HomeStackParamList} from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
 export function HomeStack() {
+  const {colors} = useTheme();
   return (
     <Stack.Navigator
       screenOptions={{

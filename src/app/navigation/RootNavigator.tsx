@@ -1,21 +1,18 @@
-import {NavigationContainer} from '@react-navigation/native';
+import {DefaultTheme, NavigationContainer, Theme} from '@react-navigation/native';
 import React, {useEffect} from 'react';
 import {LoadingView} from '../../components/StateViews';
 import {restoreSession} from '../../features/auth/authSlice';
 import {restoreFavourites} from '../../features/favourites/favouritesSlice';
 import {restoreLibraryNotes} from '../../features/library/libraryNotesSlice';
+import {useTheme} from '../../theme';
 import {useAppDispatch, useAppSelector} from '../hooks';
 import {AuthNavigator} from './AuthNavigator';
 import {MainTabNavigator} from './MainTabNavigator';
 
-// Sign-in is temporarily bypassed so the app opens straight into the main
-// tabs. Flip this back to false to restore the Login/Register gate — the
-// auth feature (DummyJSON login, SecureStore session) is untouched.
-const SKIP_AUTH = true;
-
 export function RootNavigator() {
   const dispatch = useAppDispatch();
   const status = useAppSelector(state => state.auth.status);
+  const {colors, mode} = useTheme();
 
   useEffect(() => {
     dispatch(restoreFavourites());
@@ -23,20 +20,26 @@ export function RootNavigator() {
     dispatch(restoreSession());
   }, [dispatch]);
 
-  if (SKIP_AUTH) {
-    return (
-      <NavigationContainer>
-        <MainTabNavigator />
-      </NavigationContainer>
-    );
-  }
+  const navigationTheme: Theme = {
+    ...DefaultTheme,
+    dark: mode === 'dark',
+    colors: {
+      ...DefaultTheme.colors,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.text,
+      border: colors.border,
+      primary: colors.primary,
+      notification: colors.error,
+    },
+  };
 
   if (status === 'restoring') {
     return <LoadingView label="Loading Shelfie…" />;
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navigationTheme}>
       {status === 'authenticated' ? <MainTabNavigator /> : <AuthNavigator />}
     </NavigationContainer>
   );

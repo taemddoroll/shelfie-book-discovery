@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   ViewStyle,
 } from 'react-native';
-import {colors, minTouchSize, radii, spacing, typography} from '../theme';
+import {ColorPalette, minTouchSize, radii, spacing, typography, useTheme} from '../theme';
 
 type Variant = 'primary' | 'secondary' | 'ghost';
 
@@ -30,6 +30,8 @@ export function AppButton({
   style,
   testID,
 }: Props) {
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
   const isDisabled = disabled || loading;
 
   return (
@@ -42,52 +44,56 @@ export function AppButton({
       disabled={isDisabled}
       style={[
         styles.base,
-        variantStyles[variant],
+        styles.variants[variant],
         isDisabled && styles.disabled,
         style,
       ]}>
       {loading ? (
         <ActivityIndicator color={variant === 'primary' ? colors.textInverse : colors.primary} />
       ) : (
-        <Text style={[styles.label, textVariantStyles[variant]]}>{label}</Text>
+        <Text style={[styles.label, styles.textVariants[variant]]}>{label}</Text>
       )}
     </TouchableOpacity>
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    minHeight: minTouchSize,
-    borderRadius: radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    flexDirection: 'row',
-  },
-  label: {
-    ...typography.subtitle,
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  const base = StyleSheet.create({
+    base: {
+      minHeight: minTouchSize,
+      borderRadius: radii.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.md,
+      flexDirection: 'row',
+    },
+    label: {
+      ...typography.subtitle,
+    },
+    disabled: {
+      opacity: 0.5,
+    },
+  });
 
-const variantStyles: Record<Variant, ViewStyle> = StyleSheet.create({
-  primary: {
-    backgroundColor: colors.primary,
-  },
-  secondary: {
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  ghost: {
-    backgroundColor: 'transparent',
-  },
-});
+  const variants: Record<Variant, ViewStyle> = StyleSheet.create({
+    primary: {
+      backgroundColor: colors.primary,
+    },
+    secondary: {
+      backgroundColor: colors.surfaceAlt,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    ghost: {
+      backgroundColor: 'transparent',
+    },
+  });
 
-const textVariantStyles = StyleSheet.create({
-  primary: {color: colors.textInverse},
-  secondary: {color: colors.text},
-  ghost: {color: colors.primary},
-});
+  const textVariants = StyleSheet.create({
+    primary: {color: colors.textInverse},
+    secondary: {color: colors.text},
+    ghost: {color: colors.primary},
+  });
+
+  return {...base, variants, textVariants};
+}

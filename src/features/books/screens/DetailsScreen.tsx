@@ -9,7 +9,7 @@ import {StarRating} from '../../../components/StarRating';
 import {ErrorView, LoadingView} from '../../../components/StateViews';
 import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {BookDetailsParams} from '../../../app/navigation/types';
-import {colors, minTouchSize, radii, spacing, typography} from '../../../theme';
+import {ColorPalette, minTouchSize, radii, spacing, typography, useTheme} from '../../../theme';
 import {coverImageUrl} from '../../../utils/openLibrary';
 import {toggleFavourite} from '../../favourites/favouritesSlice';
 import {saveNote} from '../../library/libraryNotesSlice';
@@ -31,6 +31,8 @@ export function DetailsScreen({route, navigation}: Props) {
   const existingNote = useAppSelector(state => state.libraryNotes.items[bookId]);
 
   const {data, isLoading, isError, refetch} = useGetBookDetailsQuery(bookId);
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
 
   const [rating, setRating] = useState(existingNote?.rating ?? 0);
   const [noteText, setNoteText] = useState(existingNote?.note ?? '');
@@ -247,134 +249,136 @@ export function DetailsScreen({route, navigation}: Props) {
 const COVER_WIDTH = 120;
 const COVER_HEIGHT = 180;
 
-const styles = StyleSheet.create({
-  content: {
-    padding: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  coverRow: {
-    flexDirection: 'row',
-  },
-  coverWrapper: {
-    marginRight: spacing.md,
-  },
-  cover: {
-    width: COVER_WIDTH,
-    height: COVER_HEIGHT,
-    borderRadius: radii.md,
-    backgroundColor: colors.surfaceAlt,
-  },
-  coverPlaceholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerInfo: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  title: {
-    ...typography.title,
-    color: colors.text,
-  },
-  author: {
-    ...typography.body,
-    color: colors.textMuted,
-    marginTop: spacing.xxs,
-  },
-  meta: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginTop: spacing.xxs,
-  },
-  favouriteButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: minTouchSize,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    paddingHorizontal: spacing.sm,
-    marginTop: spacing.md,
-    alignSelf: 'flex-start',
-  },
-  favouriteButtonActive: {
-    backgroundColor: colors.primary,
-  },
-  favouriteLabel: {
-    ...typography.label,
-    color: colors.primary,
-    marginLeft: spacing.xxs,
-  },
-  favouriteLabelActive: {
-    color: colors.textInverse,
-  },
-  section: {
-    marginTop: spacing.lg,
-  },
-  sectionTitle: {
-    ...typography.subtitle,
-    color: colors.text,
-    marginBottom: spacing.xs,
-  },
-  description: {
-    ...typography.body,
-    color: colors.text,
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
-  chip: {
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radii.pill,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
-    marginRight: spacing.xs,
-    marginBottom: spacing.xs,
-  },
-  chipLabel: {
-    ...typography.caption,
-    color: colors.textMuted,
-  },
-  noteHint: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginTop: -spacing.xxs,
-    marginBottom: spacing.xs,
-  },
-  noteInput: {
-    ...typography.body,
-    color: colors.text,
-    minHeight: 96,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    backgroundColor: colors.surface,
-    padding: spacing.sm,
-    marginTop: spacing.sm,
-  },
-  noteActionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.sm,
-  },
-  saveNoteButton: {
-    minWidth: 120,
-  },
-  cancelNoteButton: {
-    minWidth: 100,
-    marginLeft: spacing.sm,
-  },
-  savedLabel: {
-    ...typography.label,
-    color: colors.success,
-    marginBottom: spacing.xs,
-  },
-  noteReadonly: {
-    ...typography.body,
-    color: colors.text,
-    marginTop: spacing.sm,
-    marginBottom: spacing.md,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    content: {
+      padding: spacing.md,
+      paddingBottom: spacing.xxl,
+    },
+    coverRow: {
+      flexDirection: 'row',
+    },
+    coverWrapper: {
+      marginRight: spacing.md,
+    },
+    cover: {
+      width: COVER_WIDTH,
+      height: COVER_HEIGHT,
+      borderRadius: radii.md,
+      backgroundColor: colors.surfaceAlt,
+    },
+    coverPlaceholder: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    headerInfo: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    title: {
+      ...typography.title,
+      color: colors.text,
+    },
+    author: {
+      ...typography.body,
+      color: colors.textMuted,
+      marginTop: spacing.xxs,
+    },
+    meta: {
+      ...typography.caption,
+      color: colors.textMuted,
+      marginTop: spacing.xxs,
+    },
+    favouriteButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: minTouchSize,
+      borderRadius: radii.pill,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      paddingHorizontal: spacing.sm,
+      marginTop: spacing.md,
+      alignSelf: 'flex-start',
+    },
+    favouriteButtonActive: {
+      backgroundColor: colors.primary,
+    },
+    favouriteLabel: {
+      ...typography.label,
+      color: colors.primary,
+      marginLeft: spacing.xxs,
+    },
+    favouriteLabelActive: {
+      color: colors.textInverse,
+    },
+    section: {
+      marginTop: spacing.lg,
+    },
+    sectionTitle: {
+      ...typography.subtitle,
+      color: colors.text,
+      marginBottom: spacing.xs,
+    },
+    description: {
+      ...typography.body,
+      color: colors.text,
+    },
+    chipRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+    },
+    chip: {
+      backgroundColor: colors.surfaceAlt,
+      borderRadius: radii.pill,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: spacing.xxs,
+      marginRight: spacing.xs,
+      marginBottom: spacing.xs,
+    },
+    chipLabel: {
+      ...typography.caption,
+      color: colors.textMuted,
+    },
+    noteHint: {
+      ...typography.caption,
+      color: colors.textMuted,
+      marginTop: -spacing.xxs,
+      marginBottom: spacing.xs,
+    },
+    noteInput: {
+      ...typography.body,
+      color: colors.text,
+      minHeight: 96,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radii.md,
+      backgroundColor: colors.surface,
+      padding: spacing.sm,
+      marginTop: spacing.sm,
+    },
+    noteActionsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: spacing.sm,
+    },
+    saveNoteButton: {
+      minWidth: 120,
+    },
+    cancelNoteButton: {
+      minWidth: 100,
+      marginLeft: spacing.sm,
+    },
+    savedLabel: {
+      ...typography.label,
+      color: colors.success,
+      marginBottom: spacing.xs,
+    },
+    noteReadonly: {
+      ...typography.body,
+      color: colors.text,
+      marginTop: spacing.sm,
+      marginBottom: spacing.md,
+    },
+  });
+}

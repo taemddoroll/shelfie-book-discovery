@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import {Icon} from './Icon';
-import {colors, minTouchSize, radii, spacing, typography} from '../theme';
+import {ColorPalette, minTouchSize, radii, spacing, typography, useTheme} from '../theme';
 
 type Props = TextInputProps & {
   label: string;
@@ -18,6 +18,8 @@ type Props = TextInputProps & {
 };
 
 export function FormField({label, error, secure, style, testID, ...inputProps}: Props) {
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
   const [hidden, setHidden] = useState(!!secure);
 
   return (
@@ -52,37 +54,39 @@ export function FormField({label, error, secure, style, testID, ...inputProps}: 
   );
 }
 
-const styles = StyleSheet.create({
-  wrapper: {
-    marginBottom: spacing.md,
-  },
-  label: {
-    ...typography.label,
-    color: colors.textMuted,
-    marginBottom: spacing.xxs,
-  },
-  inputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: minTouchSize,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.sm,
-  },
-  inputRowError: {
-    borderColor: colors.error,
-  },
-  input: {
-    flex: 1,
-    ...typography.body,
-    color: colors.text,
-    paddingVertical: spacing.sm,
-  },
-  error: {
-    ...typography.caption,
-    color: colors.error,
-    marginTop: spacing.xxs,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    wrapper: {
+      marginBottom: spacing.md,
+    },
+    label: {
+      ...typography.label,
+      color: colors.textMuted,
+      marginBottom: spacing.xxs,
+    },
+    inputRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      minHeight: minTouchSize,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radii.md,
+      backgroundColor: colors.surface,
+      paddingHorizontal: spacing.sm,
+    },
+    inputRowError: {
+      borderColor: colors.error,
+    },
+    input: {
+      flex: 1,
+      ...typography.body,
+      color: colors.text,
+      paddingVertical: spacing.sm,
+    },
+    error: {
+      ...typography.caption,
+      color: colors.error,
+      marginTop: spacing.xxs,
+    },
+  });
+}

@@ -7,7 +7,7 @@ import {SearchBar} from '../../../components/SearchBar';
 import {EmptyView} from '../../../components/StateViews';
 import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {NotesStackParamList} from '../../../app/navigation/types';
-import {colors, radii, spacing, typography} from '../../../theme';
+import {ColorPalette, radii, spacing, typography, useTheme} from '../../../theme';
 import {coverImageUrl} from '../../../utils/openLibrary';
 import {BookNote, deleteNote, selectNotesList} from '../libraryNotesSlice';
 
@@ -17,6 +17,8 @@ export function NotesScreen({navigation}: Props) {
   const dispatch = useAppDispatch();
   const notes = useAppSelector(selectNotesList);
   const [searchText, setSearchText] = useState('');
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
 
   const query = searchText.trim().toLowerCase();
 
@@ -102,6 +104,8 @@ function NoteCard({
 }) {
   const cover = coverImageUrl(note.coverId, 'M');
   const authorLine = note.authors.length ? note.authors.join(', ') : 'Unknown author';
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
 
   return (
     <TouchableOpacity style={styles.card} activeOpacity={0.8} onPress={onPress} testID={`note-card-${note.id}`}>
@@ -159,74 +163,76 @@ function NoteCard({
 const COVER_WIDTH = 48;
 const COVER_HEIGHT = 72;
 
-const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
-  },
-  heading: {
-    ...typography.heading,
-    color: colors.text,
-  },
-  subheading: {
-    ...typography.body,
-    color: colors.textMuted,
-    marginTop: spacing.xxs,
-    marginBottom: spacing.sm,
-  },
-  listContent: {
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  card: {
-    flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    padding: spacing.sm,
-    marginBottom: spacing.sm,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  coverWrapper: {
-    marginRight: spacing.sm,
-  },
-  cover: {
-    width: COVER_WIDTH,
-    height: COVER_HEIGHT,
-    borderRadius: radii.sm,
-    backgroundColor: colors.surfaceAlt,
-  },
-  coverPlaceholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  info: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  title: {
-    ...typography.subtitle,
-    color: colors.text,
-  },
-  author: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginTop: spacing.xxs,
-  },
-  starsRow: {
-    flexDirection: 'row',
-    marginTop: spacing.xxs,
-  },
-  notePreview: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginTop: spacing.xxs,
-  },
-  deleteButton: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    header: {
+      paddingHorizontal: spacing.md,
+      paddingTop: spacing.md,
+    },
+    heading: {
+      ...typography.heading,
+      color: colors.text,
+    },
+    subheading: {
+      ...typography.body,
+      color: colors.textMuted,
+      marginTop: spacing.xxs,
+      marginBottom: spacing.sm,
+    },
+    listContent: {
+      paddingHorizontal: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    card: {
+      flexDirection: 'row',
+      backgroundColor: colors.surface,
+      borderRadius: radii.md,
+      padding: spacing.sm,
+      marginBottom: spacing.sm,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    coverWrapper: {
+      marginRight: spacing.sm,
+    },
+    cover: {
+      width: COVER_WIDTH,
+      height: COVER_HEIGHT,
+      borderRadius: radii.sm,
+      backgroundColor: colors.surfaceAlt,
+    },
+    coverPlaceholder: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    info: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    title: {
+      ...typography.subtitle,
+      color: colors.text,
+    },
+    author: {
+      ...typography.caption,
+      color: colors.textMuted,
+      marginTop: spacing.xxs,
+    },
+    starsRow: {
+      flexDirection: 'row',
+      marginTop: spacing.xxs,
+    },
+    notePreview: {
+      ...typography.caption,
+      color: colors.textMuted,
+      marginTop: spacing.xxs,
+    },
+    deleteButton: {
+      width: 44,
+      height: 44,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });
+}

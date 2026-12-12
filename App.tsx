@@ -6,18 +6,30 @@ import {Provider} from 'react-redux';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {RootNavigator} from './src/app/navigation/RootNavigator';
 import {store} from './src/app/store';
+import {ThemeProvider, useTheme} from './src/theme';
 
 const styles = StyleSheet.create({
   flex: {flex: 1},
 });
+
+function AppContent(): React.JSX.Element {
+  const {mode} = useTheme();
+  return (
+    <>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+      <RootNavigator />
+    </>
+  );
+}
 
 function App(): React.JSX.Element {
   return (
     <GestureHandlerRootView style={styles.flex}>
       <SafeAreaProvider>
         <Provider store={store}>
-          <StatusBar style="dark" />
-          <RootNavigator />
+          <ThemeProvider>
+            <AppContent />
+          </ThemeProvider>
         </Provider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

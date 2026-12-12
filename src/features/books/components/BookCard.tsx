@@ -1,7 +1,7 @@
 import React from 'react';
 import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Icon} from '../../../components/Icon';
-import {colors, radii, spacing, typography} from '../../../theme';
+import {ColorPalette, radii, spacing, typography, useTheme} from '../../../theme';
 import {coverImageUrl} from '../../../utils/openLibrary';
 import {Book} from '../types';
 
@@ -15,6 +15,8 @@ type Props = {
 export function BookCard({book, onPress, isFavourite, onToggleFavourite}: Props) {
   const cover = coverImageUrl(book.coverId, 'M');
   const authorLine = book.authors.length ? book.authors.join(', ') : 'Unknown author';
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
 
   return (
     <TouchableOpacity
@@ -58,52 +60,54 @@ export function BookCard({book, onPress, isFavourite, onToggleFavourite}: Props)
 const COVER_WIDTH = 56;
 const COVER_HEIGHT = 84;
 
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    padding: spacing.sm,
-    marginBottom: spacing.sm,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  coverWrapper: {
-    marginRight: spacing.sm,
-  },
-  cover: {
-    width: COVER_WIDTH,
-    height: COVER_HEIGHT,
-    borderRadius: radii.sm,
-    backgroundColor: colors.surfaceAlt,
-  },
-  coverPlaceholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  info: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  title: {
-    ...typography.subtitle,
-    color: colors.text,
-  },
-  author: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginTop: spacing.xxs,
-  },
-  year: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginTop: spacing.xxs,
-  },
-  favouriteButton: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    card: {
+      flexDirection: 'row',
+      backgroundColor: colors.surface,
+      borderRadius: radii.md,
+      padding: spacing.sm,
+      marginBottom: spacing.sm,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    coverWrapper: {
+      marginRight: spacing.sm,
+    },
+    cover: {
+      width: COVER_WIDTH,
+      height: COVER_HEIGHT,
+      borderRadius: radii.sm,
+      backgroundColor: colors.surfaceAlt,
+    },
+    coverPlaceholder: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    info: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    title: {
+      ...typography.subtitle,
+      color: colors.text,
+    },
+    author: {
+      ...typography.caption,
+      color: colors.textMuted,
+      marginTop: spacing.xxs,
+    },
+    year: {
+      ...typography.caption,
+      color: colors.textMuted,
+      marginTop: spacing.xxs,
+    },
+    favouriteButton: {
+      width: 44,
+      height: 44,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });
+}

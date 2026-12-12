@@ -2,13 +2,12 @@ import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useCallback, useState} from 'react';
 import {ActivityIndicator, FlatList, StyleSheet, Text, View} from 'react-native';
 import {GenreChips} from '../../../components/GenreChips';
-import {LogoutButton} from '../../../components/LogoutButton';
 import {ScreenContainer} from '../../../components/ScreenContainer';
 import {SearchBar} from '../../../components/SearchBar';
 import {EmptyView, ErrorView, LoadingView} from '../../../components/StateViews';
 import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {HomeStackParamList} from '../../../app/navigation/types';
-import {colors, spacing, typography} from '../../../theme';
+import {ColorPalette, spacing, typography, useTheme} from '../../../theme';
 import {GENRES} from '../../../services/apiConfig';
 import {toggleFavourite} from '../../favourites/favouritesSlice';
 import {useGetBooksQuery} from '../booksApi';
@@ -84,13 +83,14 @@ export function HomeScreen({navigation}: Props) {
   );
 
   const firstName = useAppSelector(state => state.auth.user?.firstName);
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
 
   return (
     <ScreenContainer edges={['top']}>
       <View style={styles.header}>
         <View style={styles.headerRow}>
           <Text style={styles.heading}>{firstName ? `Hi, ${firstName}` : 'Discover books'}</Text>
-          {firstName && <LogoutButton />}
         </View>
         <Text style={styles.subheading}>
           {committedQuery ? `Results for "${committedQuery}"` : `Trending in ${selectedGenreLabel}`}
@@ -105,13 +105,15 @@ export function HomeScreen({navigation}: Props) {
       />
 
       {!committedQuery && (
-        <GenreChips
-          items={genreChipItems}
-          selectedValue={selectedGenre}
-          onSelect={handleSelectGenre}
-          showAllOption={false}
-          testID="home-genre-chips"
-        />
+        <View style={styles.genreChipsWrapper}>
+          <GenreChips
+            items={genreChipItems}
+            selectedValue={selectedGenre}
+            onSelect={handleSelectGenre}
+            showAllOption={false}
+            testID="home-genre-chips"
+          />
+        </View>
       )}
 
       {isLoading ? (
@@ -154,31 +156,36 @@ export function HomeScreen({navigation}: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  heading: {
-    ...typography.heading,
-    color: colors.text,
-  },
-  subheading: {
-    ...typography.body,
-    color: colors.textMuted,
-    marginTop: spacing.xxs,
-    marginBottom: spacing.sm,
-  },
-  listContent: {
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  footer: {
-    paddingVertical: spacing.lg,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    header: {
+      paddingHorizontal: spacing.md,
+      paddingTop: spacing.md,
+    },
+    headerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    genreChipsWrapper: {
+      marginBottom: spacing.xs,
+    },
+    heading: {
+      ...typography.heading,
+      color: colors.text,
+    },
+    subheading: {
+      ...typography.body,
+      color: colors.textMuted,
+      marginTop: spacing.xxs,
+      marginBottom: spacing.sm,
+    },
+    listContent: {
+      paddingHorizontal: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    footer: {
+      paddingVertical: spacing.lg,
+    },
+  });
+}

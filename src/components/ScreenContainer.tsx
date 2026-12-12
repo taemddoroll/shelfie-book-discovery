@@ -1,7 +1,7 @@
 import React, {PropsWithChildren} from 'react';
 import {StyleSheet, View, ViewStyle} from 'react-native';
 import {SafeAreaView, Edge} from 'react-native-safe-area-context';
-import {colors} from '../theme';
+import {ColorPalette, useTheme} from '../theme';
 
 type Props = PropsWithChildren<{
   edges?: Edge[];
@@ -9,6 +9,8 @@ type Props = PropsWithChildren<{
 }>;
 
 export function ScreenContainer({children, edges = ['top', 'bottom'], style}: Props) {
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
   return (
     <SafeAreaView style={styles.safeArea} edges={edges}>
       <View style={[styles.container, style]}>{children}</View>
@@ -16,12 +18,14 @@ export function ScreenContainer({children, edges = ['top', 'bottom'], style}: Pr
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  container: {
-    flex: 1,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    container: {
+      flex: 1,
+    },
+  });
+}

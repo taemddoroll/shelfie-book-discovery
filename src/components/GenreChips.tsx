@@ -1,6 +1,6 @@
 import React from 'react';
 import {FlatList, StyleSheet, Text, TouchableOpacity} from 'react-native';
-import {colors, minTouchSize, radii, spacing, typography} from '../theme';
+import {ColorPalette, minTouchSize, radii, spacing, typography, useTheme} from '../theme';
 
 export type GenreChipItem = {label: string; value: string};
 
@@ -23,6 +23,8 @@ export function GenreChips({
   testID,
 }: Props) {
   const data: (GenreChipItem | null)[] = showAllOption ? [null, ...items] : items;
+  const {colors} = useTheme();
+  const styles = createStyles(colors);
 
   return (
     <FlatList
@@ -52,10 +54,12 @@ export function GenreChips({
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
   row: {
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.sm,
   },
   chip: {
     minHeight: minTouchSize,
@@ -75,7 +79,8 @@ const styles = StyleSheet.create({
     ...typography.label,
     color: colors.text,
   },
-  chipLabelSelected: {
-    color: colors.textInverse,
-  },
-});
+    chipLabelSelected: {
+      color: colors.textInverse,
+    },
+  });
+}
