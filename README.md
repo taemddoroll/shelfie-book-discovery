@@ -1,6 +1,5 @@
 # Shelfie — Book Discovery App
 
-IN3210 Mobile Applications Development — Assignment 2. Domain: **Books & Reading**. Twist: **Infinite scroll**.
 
 Shelfie lets a signed-in user browse books from the [Open Library](https://openlibrary.org/developers/api) API, search by title/author, open a book's details, and save favourites that persist across restarts. The Home and Search lists load in pages as the user scrolls (infinite scroll), with pull-to-refresh and no duplicate items.
 
