@@ -9,6 +9,7 @@ I used Claude Code (Anthropic) throughout this assignment, as an AI pair-program
 - **API integration**: mapping DummyJSON's auth responses and Open Library's two different response shapes (`/subjects/{subject}.json` and `/search.json`) into one normalized `Book` type.
 - **Drafting the RTK Query pagination/merge logic** for the infinite-scroll twist, and the Jest unit tests for the validation schemas, the favourites reducer, and the `openLibrary` utility functions.
 - **Debugging tooling issues**: dependency version conflicts, Jest's default `transformIgnorePatterns` failing to transform `immer`'s ESM build, and missing `@types/jest`.
+- **Later feature passes** (after the initial build): a personal ratings/private-notes feature with a standard submit → read-only "Submitted" → Edit UX, a dedicated Notes tab with search, genre-browse chips on Home, a full light/dark theme (`ThemeContext` + converting every screen/component to resolve colours through `useTheme()`), re-enabling the auth gate after a temporary bypass, and a Profile tab with local (AsyncStorage-backed) display-name/avatar editing via `expo-image-picker`.
 
 ## Where I corrected or changed the AI's output
 
@@ -21,6 +22,10 @@ I used Claude Code (Anthropic) throughout this assignment, as an AI pair-program
 4. **Lint/type cleanup pass.** After the first full feature pass, `npm run lint` and `npx tsc --noEmit` were run deliberately as a verification step (not assumed to be clean), which caught a few real issues — unused destructured variables, a missing `curly` brace, and an unnecessary ESLint-disable comment — that were fixed before considering any feature "done."
 
 5. **Expo migration: config merging, not replacing.** When moving to Expo, the AI's first `jest.config.js` for the `jest-expo` preset set `transformIgnorePatterns` and `setupFiles` directly, which silently *replaced* the preset's own (important) defaults instead of extending them — this broke the test run with an unrelated-looking ESM import error and a "NativeModule: AsyncStorage is null" error. I had it inspect `jest-expo`'s actual preset (`require('jest-expo/jest-preset')`) and merge our one extra entry (`immer`, and a small `jest.setup.js` that calls `jest.mock(...)` for AsyncStorage) into those defaults instead of overwriting them.
+
+6. **Stale persisted data crashing the Notes screen.** After adding the ratings/notes feature, a pasted Metro log showed a `TypeError: Cannot read property 'length' of undefined` in `NotesScreen`, plus duplicate-key and "selector returned a different result" warnings. Rather than patch the symptom, I had it trace the actual cause from the stack trace: `restoreLibraryNotes` was trusting AsyncStorage data saved under an earlier, incompatible shape (missing `id`/`title`/`authors`), so every restored entry's `id` was `undefined`. The fix was a `sanitizeBookNote` validator that drops entries missing those fields instead of crashing on them, plus converting two plain-function selectors to `createSelector` for proper memoization.
+
+7. **A real API change, diagnosed from the device, not guessed.** Login started failing on-device with every combination of correct credentials. Rather than assume bad input, I had the AI add a one-line `console.error` of the raw RTK Query error and read the actual Metro log: DummyJSON's `/auth/login` now returns `accessToken`/`refreshToken` instead of the `token` field the code expected, so `SecureStore.setItemAsync` was crashing on `undefined`. Confirming the real response shape with a `curl` first avoided guessing at a device/network problem that didn't exist.
 
 ## What I verified myself
 
