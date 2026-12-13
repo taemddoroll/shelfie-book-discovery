@@ -12,6 +12,7 @@ export const StorageKeys = {
   authUser: 'auth-user',
   libraryNotes: 'library-notes',
   themeMode: 'theme-mode',
+  profileOverride: 'profile-override',
 } as const;
 
 export async function getItem(key: string): Promise<string | null> {

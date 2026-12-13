@@ -13,7 +13,7 @@ export type LoginRequest = {
 };
 
 export type LoginResponse = AuthUser & {
-  token: string;
+  accessToken: string;
   refreshToken?: string;
 };
 

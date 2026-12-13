@@ -1,6 +1,8 @@
-import React from 'react';
-import {Image, StyleSheet, Text, View} from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import React, {useState} from 'react';
+import {Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {AppButton} from '../../../components/AppButton';
+import {FormField} from '../../../components/FormField';
 import {Icon} from '../../../components/Icon';
 import {ScreenContainer} from '../../../components/ScreenContainer';
 import {ThemeToggleButton} from '../../../components/ThemeToggleButton';
@@ -9,31 +11,142 @@ import {ColorPalette, radii, spacing, typography, useTheme} from '../../../theme
 import {logout} from '../../auth/authSlice';
 import {selectFavouritesList} from '../../favourites/favouritesSlice';
 import {selectNotesList} from '../../library/libraryNotesSlice';
+import {updateProfileOverride} from '../profileSlice';
 
 export function ProfileScreen() {
   const dispatch = useAppDispatch();
   const user = useAppSelector(state => state.auth.user);
+  const override = useAppSelector(state => state.profile);
   const favouritesCount = useAppSelector(selectFavouritesList).length;
   const notesCount = useAppSelector(selectNotesList).length;
   const {colors, mode} = useTheme();
   const styles = createStyles(colors);
 
-  const fullName = user ? `${user.firstName} ${user.lastName}`.trim() : 'Guest';
+  const displayFirstName = override.firstName ?? user?.firstName ?? '';
+  const displayLastName = override.lastName ?? user?.lastName ?? '';
+  const displayAvatarUri = override.avatarUri ?? user?.image ?? null;
+  const fullName = `${displayFirstName} ${displayLastName}`.trim() || 'Guest';
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [firstName, setFirstName] = useState(displayFirstName);
+  const [lastName, setLastName] = useState(displayLastName);
+  const [avatarUri, setAvatarUri] = useState<string | null>(displayAvatarUri);
+
+  function handleStartEdit() {
+    setFirstName(displayFirstName);
+    setLastName(displayLastName);
+    setAvatarUri(displayAvatarUri);
+    setIsEditing(true);
+  }
+
+  function handleCancelEdit() {
+    setIsEditing(false);
+  }
+
+  function handleSaveEdit() {
+    dispatch(
+      updateProfileOverride({
+        firstName: firstName.trim() || null,
+        lastName: lastName.trim() || null,
+        avatarUri,
+      }),
+    );
+    setIsEditing(false);
+  }
+
+  async function handlePickAvatar() {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert('Permission needed', 'Allow photo library access to change your profile picture.');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+    if (!result.canceled && result.assets[0]) {
+      setAvatarUri(result.assets[0].uri);
+    }
+  }
+
+  const shownAvatarUri = isEditing ? avatarUri : displayAvatarUri;
 
   return (
     <ScreenContainer edges={['top']}>
-      <View style={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          {user?.image ? (
-            <Image source={{uri: user.image}} style={styles.avatar} />
-          ) : (
-            <View style={[styles.avatar, styles.avatarPlaceholder]}>
-              <Icon name="user" size={36} color={colors.textMuted} />
+          <TouchableOpacity
+            activeOpacity={isEditing ? 0.7 : 1}
+            onPress={isEditing ? handlePickAvatar : undefined}
+            accessibilityRole={isEditing ? 'button' : undefined}
+            accessibilityLabel={isEditing ? 'Change profile picture' : undefined}
+            testID="profile-avatar">
+            {shownAvatarUri ? (
+              <Image source={{uri: shownAvatarUri}} style={styles.avatar} />
+            ) : (
+              <View style={[styles.avatar, styles.avatarPlaceholder]}>
+                <Icon name="user" size={36} color={colors.textMuted} />
+              </View>
+            )}
+            {isEditing && (
+              <View style={styles.avatarEditBadge}>
+                <Icon name="camera" size={16} color={colors.textInverse} />
+              </View>
+            )}
+          </TouchableOpacity>
+
+          {isEditing ? (
+            <View style={styles.nameFields}>
+              <FormField
+                testID="profile-first-name"
+                label="First name"
+                value={firstName}
+                onChangeText={setFirstName}
+                autoCapitalize="words"
+              />
+              <FormField
+                testID="profile-last-name"
+                label="Last name"
+                value={lastName}
+                onChangeText={setLastName}
+                autoCapitalize="words"
+              />
             </View>
+          ) : (
+            <>
+              <Text style={styles.name}>{fullName}</Text>
+              {!!user?.username && <Text style={styles.username}>@{user.username}</Text>}
+            </>
           )}
-          <Text style={styles.name}>{fullName}</Text>
-          {!!user?.username && <Text style={styles.username}>@{user.username}</Text>}
         </View>
+
+        {isEditing ? (
+          <View style={styles.editActionsRow}>
+            <AppButton
+              testID="profile-save"
+              label="Save"
+              onPress={handleSaveEdit}
+              style={styles.saveButton}
+            />
+            <AppButton
+              testID="profile-cancel"
+              label="Cancel"
+              variant="ghost"
+              onPress={handleCancelEdit}
+              style={styles.cancelButton}
+            />
+          </View>
+        ) : (
+          <AppButton
+            testID="profile-edit"
+            label="Edit profile"
+            variant="secondary"
+            onPress={handleStartEdit}
+            style={styles.editButton}
+          />
+        )}
 
         <View style={styles.statsRow}>
           <View style={styles.statCard}>
@@ -71,7 +184,7 @@ export function ProfileScreen() {
           onPress={() => dispatch(logout())}
           style={styles.logoutButton}
         />
-      </View>
+      </ScrollView>
     </ScreenContainer>
   );
 }
@@ -79,13 +192,14 @@ export function ProfileScreen() {
 function createStyles(colors: ColorPalette) {
   return StyleSheet.create({
     content: {
-      flex: 1,
+      flexGrow: 1,
       padding: spacing.md,
+      paddingBottom: spacing.xl,
     },
     header: {
       alignItems: 'center',
       marginTop: spacing.md,
-      marginBottom: spacing.lg,
+      marginBottom: spacing.md,
     },
     avatar: {
       width: 88,
@@ -97,6 +211,23 @@ function createStyles(colors: ColorPalette) {
       alignItems: 'center',
       justifyContent: 'center',
     },
+    avatarEditBadge: {
+      position: 'absolute',
+      right: 0,
+      bottom: 0,
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primary,
+      borderWidth: 2,
+      borderColor: colors.background,
+    },
+    nameFields: {
+      width: '100%',
+      marginTop: spacing.md,
+    },
     name: {
       ...typography.heading,
       color: colors.text,
@@ -106,6 +237,20 @@ function createStyles(colors: ColorPalette) {
       ...typography.body,
       color: colors.textMuted,
       marginTop: spacing.xxs,
+    },
+    editButton: {
+      marginBottom: spacing.lg,
+    },
+    editActionsRow: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+      marginBottom: spacing.lg,
+    },
+    saveButton: {
+      flex: 1,
+    },
+    cancelButton: {
+      flex: 1,
     },
     statsRow: {
       flexDirection: 'row',
@@ -157,7 +302,7 @@ function createStyles(colors: ColorPalette) {
       flex: 1,
     },
     logoutButton: {
-      marginTop: 'auto',
+      marginTop: spacing.md,
     },
   });
 }
