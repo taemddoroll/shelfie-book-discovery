@@ -4,6 +4,7 @@ import {LoadingView} from '../../components/StateViews';
 import {restoreSession} from '../../features/auth/authSlice';
 import {restoreFavourites} from '../../features/favourites/favouritesSlice';
 import {restoreLibraryNotes} from '../../features/library/libraryNotesSlice';
+import {restoreProfileOverride} from '../../features/profile/profileSlice';
 import {useTheme} from '../../theme';
 import {useAppDispatch, useAppSelector} from '../hooks';
 import {AuthNavigator} from './AuthNavigator';
@@ -17,6 +18,7 @@ export function RootNavigator() {
   useEffect(() => {
     dispatch(restoreFavourites());
     dispatch(restoreLibraryNotes());
+    dispatch(restoreProfileOverride());
     dispatch(restoreSession());
   }, [dispatch]);
 

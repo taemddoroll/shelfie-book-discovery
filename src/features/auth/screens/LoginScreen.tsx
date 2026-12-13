@@ -15,6 +15,23 @@ import {LoginFormValues, loginSchema} from '../validation';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
+// DummyJSON only recognises its own fixed seeded users — anything "created"
+// via Register can never actually authenticate there. This one local demo
+// account logs in without calling DummyJSON at all, so it still works for a
+// demo/offline run without needing a real backend account.
+const DEMO_ACCOUNT = {
+  username: 'oshadi',
+  password: '235071L',
+  user: {
+    id: -1,
+    username: 'oshadi',
+    email: 'oshadi@example.com',
+    firstName: 'Oshadi',
+    lastName: 'Liyanage',
+    image: '',
+  },
+};
+
 export function LoginScreen({navigation}: Props) {
   const dispatch = useAppDispatch();
   const [login, {isLoading}] = useLoginMutation();
@@ -33,11 +50,24 @@ export function LoginScreen({navigation}: Props) {
 
   async function onSubmit(values: LoginFormValues) {
     setServerError(null);
+
+    if (values.username === DEMO_ACCOUNT.username && values.password === DEMO_ACCOUNT.password) {
+      await dispatch(
+        completeLogin({user: DEMO_ACCOUNT.user, token: 'local-demo-token'}),
+      ).unwrap();
+      return;
+    }
+
     try {
-      const {token, ...user} = await login(values).unwrap();
-      await dispatch(completeLogin({user, token})).unwrap();
-    } catch {
-      setServerError('Invalid username or password. Try "emilys" / "emilyspass".');
+      const {accessToken, refreshToken: _refreshToken, ...user} = await login(values).unwrap();
+      await dispatch(completeLogin({user, token: accessToken})).unwrap();
+    } catch (err) {
+      const status = (err as {status?: unknown} | undefined)?.status;
+      if (typeof status === 'number') {
+        setServerError('Invalid username or password. Try "emilys" / "emilyspass".');
+      } else {
+        setServerError('Could not reach the server. Check your internet connection and try again.');
+      }
     }
   }
 

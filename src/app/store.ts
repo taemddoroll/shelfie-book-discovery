@@ -8,6 +8,7 @@ import favouritesReducer, {
   toggleFavourite,
 } from '../features/favourites/favouritesSlice';
 import libraryNotesReducer, {deleteNote, saveNote} from '../features/library/libraryNotesSlice';
+import profileReducer, {updateProfileOverride} from '../features/profile/profileSlice';
 import {setItem, StorageKeys} from '../services/storage';
 
 const listenerMiddleware = createListenerMiddleware();
@@ -30,11 +31,20 @@ listenerMiddleware.startListening({
   },
 });
 
+listenerMiddleware.startListening({
+  matcher: isAnyOf(updateProfileOverride),
+  effect: async (_action, api) => {
+    const {profile} = api.getState() as {profile: unknown};
+    await setItem(StorageKeys.profileOverride, JSON.stringify(profile));
+  },
+});
+
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     favourites: favouritesReducer,
     libraryNotes: libraryNotesReducer,
+    profile: profileReducer,
     [authApi.reducerPath]: authApi.reducer,
     [booksApi.reducerPath]: booksApi.reducer,
   },
